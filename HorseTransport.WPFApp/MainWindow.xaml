@@ -1,0 +1,578 @@
+<Window x:Class="HorseTransport.WPFApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hệ Thống Quản Lý Vận Chuyển Ngựa Đua Xuyên Quốc Gia - PRN212" 
+        Height="780" Width="1200" MinHeight="650" MinWidth="1000"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Background="#F8FAFC">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="65"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- TOP BAR -->
+        <Border Background="#1E3A8A" Padding="20,10">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🐎" FontSize="26" Margin="0,0,12,0"/>
+                    <TextBlock Text="RACEHORSE TRANSPORT MANAGEMENT SYSTEM" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Background="#2563EB" CornerRadius="15" Padding="12,5" Margin="0,0,15,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👤 " Foreground="White"/>
+                            <TextBlock x:Name="lblUserName" Text="Nguyễn Văn A" FontWeight="SemiBold" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="lblUserRole" Text="[Customer]" FontSize="11" Foreground="#E0E7FF" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Content="Đăng xuất" Background="#DC2626" Foreground="White" FontWeight="SemiBold" 
+                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="BtnLogout_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN TABS -->
+        <TabControl x:Name="mainTabControl" Grid.Row="1" Margin="15" Background="Transparent" BorderThickness="0">
+
+            <!-- ======================================================== -->
+            <!-- CUSTOMER TABS -->
+            <!-- ======================================================== -->
+            <TabItem x:Name="tabCustomerHorses" Header="🐴 Hồ Sơ Ngựa Của Tôi">
+                <Grid Margin="10" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    
+                    <StackPanel Orientation="Horizontal" Margin="10">
+                        <Button Content="+ Thêm Hồ Sơ Ngựa Mới" Background="#2563EB" Foreground="White" 
+                                FontWeight="Bold" Padding="15,8" BorderThickness="0" Click="BtnAddHorse_Click"/>
+                        <Button Content="✏️ Sửa Hồ Sơ Ngựa" Background="#F59E0B" Foreground="White" 
+                                FontWeight="Bold" Margin="10,0,0,0" Padding="12,8" BorderThickness="0" Click="BtnEditHorse_Click"/>
+                        <Button Content="🗑️ Xóa Hồ Sơ Ngựa" Background="#EF4444" Foreground="White" 
+                                FontWeight="Bold" Margin="10,0,0,0" Padding="12,8" BorderThickness="0" Click="BtnDeleteHorse_Click"/>
+                        <Button Content="🔄 Làm mới" Background="#E2E8F0" Foreground="#1E293B" 
+                                Margin="10,0,0,0" Padding="12,8" BorderThickness="0" Click="BtnRefreshHorses_Click"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="dgHorses" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" 
+                              Margin="10" GridLinesVisibility="Horizontal" RowHeight="32"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã Ngựa" Binding="{Binding HorseId}" Width="80"/>
+                            <DataGridTextColumn Header="Tên Ngựa" Binding="{Binding Name}" FontWeight="Bold" Width="180"/>
+                            <DataGridTextColumn Header="Giống" Binding="{Binding Breed}" Width="120"/>
+                            <DataGridTextColumn Header="Giới tính" Binding="{Binding Gender, Converter={StaticResource DisplayTextConverter}}" Width="80"/>
+                            <DataGridTextColumn Header="Số Vi Mạch (Microchip)" Binding="{Binding MicrochipNo}" Width="150"/>
+                            <DataGridTextColumn Header="Số Hộ Chiếu (Passport)" Binding="{Binding PassportNo}" Width="150"/>
+                            <DataGridTextColumn Header="Màu lông" Binding="{Binding Color}" Width="100"/>
+                            <DataGridTextColumn Header="Cân nặng" Binding="{Binding Weight}" Width="90"/>
+                            <DataGridTextColumn Header="Sức khỏe / Y tế" Binding="{Binding MedicalStatus}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="tabCustomerCreateShipment" Header="📝 Tạo Yêu Cầu Vận Chuyển">
+                <Grid Margin="10" Background="White">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="420"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- CỘT 1: THÔNG TIN CHUYẾN ĐI -->
+                            <StackPanel>
+                                <TextBlock Text="1. THÔNG TIN CHUYẾN ĐI &amp; LIÊN HỆ" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,15"/>
+
+                                <TextBlock Text="Người liên hệ (*):" FontWeight="SemiBold" Margin="0,5,0,2"/>
+                                <TextBox x:Name="txtContactName" Height="30" Padding="5"/>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Số điện thoại (*):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                        <TextBox x:Name="txtContactPhone" Height="30" Padding="5"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Email (*):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                        <TextBox x:Name="txtContactEmail" Height="30" Padding="5"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Địa chỉ liên hệ:" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <TextBox x:Name="txtContactAddress" Height="30" Padding="5"/>
+
+                                <TextBlock Text="Nơi xuất phát (*):" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <TextBox x:Name="txtOrigin" Height="30" Padding="5" Text="Trang trại Củ Chi, TP.HCM, Việt Nam"/>
+
+                                <TextBlock Text="Nơi đến (*):" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <TextBox x:Name="txtDestination" Height="30" Padding="5" Text="Trường đua Singapore Turf Club, Singapore"/>
+
+                                <TextBlock Text="Phương thức:" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <ComboBox x:Name="cboTransportMode" Height="30" SelectedIndex="0">
+                                    <ComboBoxItem Content="Air (Đường hàng không)"/>
+                                    <ComboBoxItem Content="Road (Đường bộ)"/>
+                                </ComboBox>
+
+                                <TextBlock Text="Ngày dự kiến khởi hành:" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <DatePicker x:Name="dpDepartureDate" Height="30"/>
+
+                                <TextBlock Text="Yêu cầu vận chuyển đặc biệt:" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                                <TextBox x:Name="txtSpecialReq" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Padding="5"/>
+                            </StackPanel>
+
+                            <!-- CỘT 2: CHỌN NGỰA & BẢO HIỂM -->
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="2. CHỌN NGỰA &amp; GÓI BẢO HIỂM (INSURANCE)" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,15"/>
+
+                                <DataGrid x:Name="dgSelectableHorses" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" 
+                                          RowHeight="36" GridLinesVisibility="Horizontal" MinHeight="200">
+                                    <DataGrid.Columns>
+                                        <DataGridCheckBoxColumn Header="Chọn" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                                        <DataGridTextColumn Header="Tên Ngựa" Binding="{Binding Horse.Name}" IsReadOnly="True" FontWeight="Bold" Width="140"/>
+                                        <DataGridTextColumn Header="Vi Mạch" Binding="{Binding Horse.MicrochipNo}" IsReadOnly="True" Width="120"/>
+                                        <DataGridTextColumn Header="Giá trị khai báo" Binding="{Binding DeclaredValue, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                                        <DataGridComboBoxColumn Header="Tiền tệ" SelectedItemBinding="{Binding DeclaredCurrency}" Width="70">
+                                            <DataGridComboBoxColumn.ItemsSource>
+                                                <x:Array Type="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                                                    <sys:String>VND</sys:String>
+                                                    <sys:String>USD</sys:String>
+                                                </x:Array>
+                                            </DataGridComboBoxColumn.ItemsSource>
+                                        </DataGridComboBoxColumn>
+                                        <DataGridComboBoxColumn Header="Gói bảo hiểm" SelectedItemBinding="{Binding InsurancePackage}" Width="100">
+                                            <DataGridComboBoxColumn.ItemsSource>
+                                                <x:Array Type="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                                                    <sys:String>basic</sys:String>
+                                                    <sys:String>standard</sys:String>
+                                                    <sys:String>premium</sys:String>
+                                                </x:Array>
+                                            </DataGridComboBoxColumn.ItemsSource>
+                                        </DataGridComboBoxColumn>
+                                        <DataGridTextColumn Header="Ghi chú" Binding="{Binding Notes}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- TẠM TÍNH BẢO HIỂM -->
+                                <Border Grid.Row="2" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,15,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Tóm tắt chi phí đơn hàng:" FontWeight="Bold" Foreground="#1E40AF"/>
+                                            <TextBlock x:Name="lblCalcSummary" Text="Số ngựa chọn: 0 con | Cước vận chuyển: Chờ Manager báo giá | Phí bảo hiểm tạm tính: 0 VNĐ" Foreground="#334155" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Tính lại phí bảo hiểm" Background="#3B82F6" Foreground="White" 
+                                                BorderThickness="0" Padding="10,6" Click="BtnRecalculate_Click"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- SUBMIT BUTTON -->
+                                <Button Grid.Row="3" Content="🚀 GỬI YÊU CẦU VẬN CHUYỂN (SUBMIT)" Height="45" Background="#16A34A" 
+                                        Foreground="White" FontSize="15" FontWeight="Bold" BorderThickness="0" Margin="0,15,0,0" Cursor="Hand" Click="BtnSubmitShipment_Click"/>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="tabCustomerShipments" Header="📦 Đơn Vận Chuyển &amp; Nộp Hồ Sơ Của Tôi">
+                <Grid Margin="10" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="2*"/>
+                        <RowDefinition Height="5"/>
+                        <RowDefinition Height="3*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="10">
+                        <TextBlock Text="Danh sách các đơn vận chuyển bạn đã tạo:" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                        <Button Content="🔄 Làm mới" Background="#E2E8F0" Margin="15,0,0,0" Padding="12,5" BorderThickness="0" Click="BtnRefreshMyShipments_Click"/>
+                    </StackPanel>
+
+                    <!-- DANH SÁCH ĐƠN HÀNG -->
+                    <DataGrid x:Name="dgCustomerShipments" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" 
+                              SelectionChanged="DgCustomerShipments_SelectionChanged" Margin="10" RowHeight="32"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã Đơn" Binding="{Binding ShipmentId}" Width="70"/>
+                            <DataGridTextColumn Header="Nơi Đi" Binding="{Binding OriginLocation}" Width="180"/>
+                            <DataGridTextColumn Header="Nơi Đến" Binding="{Binding DestinationLocation}" Width="180"/>
+                            <DataGridTextColumn Header="Phương Thức" Binding="{Binding TransportMode, Converter={StaticResource DisplayTextConverter}}" Width="100"/>
+                            <DataGridTextColumn Header="Đặt Chỗ" Binding="{Binding BookingType, Converter={StaticResource DisplayTextConverter}}" Width="110"/>
+                            <DataGridTextColumn Header="Số Ngựa" Binding="{Binding RequestedHorseCount}" Width="70"/>
+                            <DataGridTextColumn Header="Cước Vận Chuyển" Binding="{Binding TransportCost, Converter={StaticResource CurrencyConverter}}" Width="130"/>
+                            <DataGridTextColumn Header="Phí Bảo Hiểm" Binding="{Binding InsuranceFee, Converter={StaticResource CurrencyConverter}}" Width="120"/>
+                            <DataGridTextColumn Header="Tổng Tiền" Binding="{Binding TotalCost, Converter={StaticResource CurrencyConverter}}" FontWeight="Bold" Width="130"/>
+                            <DataGridTemplateColumn Header="Trạng Thái" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Status, Converter={StaticResource DisplayTextConverter}}" FontWeight="Bold" 
+                                                   Foreground="{Binding Status, Converter={StaticResource StatusColorConverter}}" 
+                                                   VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="#E2E8F0"/>
+
+                    <!-- CHI TIẾT ĐƠN & QUẢN LÝ HỒ SƠ KIỂM DỊCH (FLOW 2) -->
+                    <Grid Grid.Row="3" Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="15"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Panel Ngựa & Thao tác đơn -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Ngựa Trong Đơn Hàng Này:" FontWeight="Bold" FontSize="14" Foreground="#1E3A8A"/>
+                                
+                                <StackPanel x:Name="pnlCustomerNotes" Grid.Row="1" Margin="0,5,0,5" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblCustomerNotes" Text="Ghi chú:" Foreground="#DC2626" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <DataGrid x:Name="dgShipmentHorsesDetail" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" 
+                                          Margin="0,5,0,5" RowHeight="30"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Auto">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã" Binding="{Binding HorseId}" Width="50"/>
+                                        <DataGridTextColumn Header="Tên Ngựa" Binding="{Binding HorseName}" FontWeight="Bold" Width="130"/>
+                                        <DataGridTextColumn Header="Chuồng" Binding="{Binding StallNumber}" Width="80"/>
+                                        <DataGridTextColumn Header="Gói Bảo Hiểm" Binding="{Binding InsurancePackage}" Width="90"/>
+                                        <DataGridTextColumn Header="Phí BH" Binding="{Binding InsuranceFee, Converter={StaticResource CurrencyConverter}}" Width="110"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button x:Name="btnCancelOrder" Content="Hủy Đơn Hàng" Background="#DC2626" Foreground="White" 
+                                            FontWeight="Bold" Padding="12,6" BorderThickness="0" Click="BtnCancelOrder_Click"/>
+                                    <Button x:Name="btnUploadDoc" Content="📄 Nộp Hồ Sơ Kiểm Dịch" Background="#2563EB" Foreground="White" 
+                                            FontWeight="Bold" Padding="15,6" Margin="10,0,0,0" BorderThickness="0" Click="BtnUploadDoc_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Panel Chứng Từ Kiểm Dịch Đã Nộp -->
+                        <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="15">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Hồ Sơ Chứng Từ Kiểm Dịch Đã Nộp:" FontWeight="Bold" FontSize="14" Foreground="#1E3A8A" Margin="0,0,0,10"/>
+
+                                <DataGrid x:Name="dgCustomerDocs" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="30"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã HS" Binding="{Binding DocumentId}" Width="60"/>
+                                        <DataGridTextColumn Header="Ngựa" Binding="{Binding HorseName}" FontWeight="Bold" Width="120"/>
+                                        <DataGridTextColumn Header="Loại Giấy Tờ" Binding="{Binding DocType, Converter={StaticResource DisplayTextConverter}}" Width="160"/>
+                                        <DataGridTextColumn Header="Số Hiệu" Binding="{Binding DocNumber}" Width="120"/>
+                                        <DataGridTextColumn Header="Hạn Dùng" Binding="{Binding ExpiryDate, StringFormat='dd/MM/yyyy'}" Width="100"/>
+                                        <DataGridTemplateColumn Header="Trạng Thái Thẩm Định" Width="150">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Status, Converter={StaticResource DisplayTextConverter}}" FontWeight="Bold" 
+                                                               Foreground="{Binding Status, Converter={StaticResource StatusColorConverter}}" 
+                                                               VerticalAlignment="Center"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Ghi Chú Thẩm Định" Binding="{Binding ReviewerNotes}" Width="200"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+
+            <!-- ======================================================== -->
+            <!-- LOGISTICS MANAGER TABS -->
+            <!-- ======================================================== -->
+            <TabItem x:Name="tabManagerReview" Header="📋 Phê Duyệt &amp; Báo Giá Đơn Vận Chuyển">
+                <Grid Margin="10" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Filter Bar -->
+                    <StackPanel Orientation="Horizontal" Margin="10">
+                        <TextBlock Text="Lọc trạng thái:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="cboManagerFilter" Width="180" Height="30" SelectedIndex="0" SelectionChanged="CboManagerFilter_SelectionChanged">
+                            <ComboBoxItem Content="Tất cả đơn chờ duyệt" Tag="pending"/>
+                            <ComboBoxItem Content="Chờ phê duyệt" Tag="requested"/>
+                            <ComboBoxItem Content="Yêu cầu sửa đổi" Tag="change_requested"/>
+                            <ComboBoxItem Content="Đã phê duyệt" Tag="approved"/>
+                            <ComboBoxItem Content="Tất cả đơn hàng" Tag="all"/>
+                        </ComboBox>
+                        <Button Content="🔄 Làm mới" Background="#E2E8F0" Margin="15,0,0,0" Padding="12,5" BorderThickness="0" Click="BtnRefreshManagerShipments_Click"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="15"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Bảng danh sách đơn hàng -->
+                        <DataGrid x:Name="dgManagerShipments" AutoGenerateColumns="False" IsReadOnly="True" 
+                                  SelectionChanged="DgManagerShipments_SelectionChanged" RowHeight="32"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mã Đơn" Binding="{Binding ShipmentId}" Width="65"/>
+                                <DataGridTextColumn Header="Khách Hàng" Binding="{Binding CustomerName}" FontWeight="Bold" Width="140"/>
+                                <DataGridTextColumn Header="Nơi Đi" Binding="{Binding OriginLocation}" Width="140"/>
+                                <DataGridTextColumn Header="Nơi Đến" Binding="{Binding DestinationLocation}" Width="140"/>
+                                <DataGridTextColumn Header="Đặt Chỗ" Binding="{Binding BookingType, Converter={StaticResource DisplayTextConverter}}" Width="100"/>
+                                <DataGridTextColumn Header="Số Ngựa" Binding="{Binding RequestedHorseCount}" Width="65"/>
+                                <DataGridTextColumn Header="Phí BH" Binding="{Binding InsuranceFee, Converter={StaticResource CurrencyConverter}}" Width="100"/>
+                                <DataGridTemplateColumn Header="Trạng Thái" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Status, Converter={StaticResource DisplayTextConverter}}" FontWeight="Bold" 
+                                                       Foreground="{Binding Status, Converter={StaticResource StatusColorConverter}}" 
+                                                       VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- Panel Thẩm định & Duyệt cước -->
+                        <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="15">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="pnlApprovalForm">
+                                    <TextBlock Text="THẨM ĐỊNH &amp; PHÊ DUYỆT BÁO GIÁ" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,12"/>
+
+                                    <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="lblMgrShipmentId" Text="Mã đơn: --" FontWeight="Bold" FontSize="13"/>
+                                            <TextBlock x:Name="lblMgrRoute" Text="Tuyến: --" Margin="0,2,0,0"/>
+                                            <TextBlock x:Name="lblMgrBooking" Text="Hình thức: -- | Số lượng: --" Margin="0,2,0,0"/>
+                                            <TextBlock x:Name="lblMgrInsurance" Text="Tổng phí bảo hiểm: --" FontWeight="SemiBold" Foreground="#16A34A" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- BẢNG DANH SÁCH NGỰA TRONG ĐƠN -->
+                                    <TextBlock Text="Danh sách ngựa &amp; bảo hiểm:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <DataGrid x:Name="dgMgrHorses" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="140" RowHeight="26" Margin="0,0,0,12">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Tên Ngựa" Binding="{Binding HorseName}" Width="100"/>
+                                            <DataGridTextColumn Header="Gói BH" Binding="{Binding InsurancePackage, Converter={StaticResource DisplayTextConverter}}" Width="90"/>
+                                            <DataGridTextColumn Header="Giá Trị Khai Báo" Binding="{Binding DeclaredValueVnd, Converter={StaticResource CurrencyConverter}}" Width="110"/>
+                                            <DataGridTextColumn Header="Phí BH" Binding="{Binding InsuranceFee, Converter={StaticResource CurrencyConverter}}" Width="100"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                    <!-- FORM BÁO GIÁ CƯỚC VẬN CHUYỂN BAO CHUYẾN -->
+                                    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,15">
+                                        <StackPanel>
+                                            <TextBlock Text="BÁO GIÁ CƯỚC VẬN CHUYỂN BAO CHUYẾN (FREIGHT):" FontWeight="Bold" Foreground="#1E40AF" Margin="0,0,0,8"/>
+
+                                            <StackPanel Margin="0,4,0,0">
+                                                <TextBlock Text="Cước trọn gói chuyến đi (Flat Freight - VNĐ) (*):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                                <TextBox x:Name="txtDedicatedFreight" Height="30" Padding="5" TextChanged="TxtQuote_TextChanged"/>
+                                            </StackPanel>
+
+                                            <Separator Margin="0,10,0,10"/>
+                                            <TextBlock x:Name="lblCalcFreight" Text="Cước vận chuyển bao chuyến: 0 VNĐ" FontWeight="SemiBold" Foreground="#1E3A8A"/>
+                                            <TextBlock x:Name="lblCalcTotalCost" Text="TỔNG CHI PHÍ BÁO GIÁ: 0 VNĐ" FontSize="14" FontWeight="Bold" Foreground="#DC2626" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- NÚT PHÊ DUYỆT / TỪ CHỐI / SỬA -->
+                                    <StackPanel Orientation="Vertical">
+                                        <Button Content="✅ PHÊ DUYỆT BÁO GIÁ (APPROVE)" Height="38" Background="#16A34A" 
+                                                Foreground="White" FontWeight="Bold" FontSize="13" BorderThickness="0" Margin="0,0,0,8" Cursor="Hand" Click="BtnApprove_Click"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Content="⚠️ Yêu cầu sửa" Height="34" Background="#F59E0B" Foreground="White" 
+                                                    FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnRequestChange_Click"/>
+                                            <Button Grid.Column="2" Content="❌ Từ chối đơn" Height="34" Background="#DC2626" Foreground="White" 
+                                                    FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnReject_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+
+            <!-- ======================================================== -->
+            <!-- TRANSPORT SPECIALIST TABS -->
+            <!-- ======================================================== -->
+            <TabItem x:Name="tabSpecialistDocs" Header="🔍 Thẩm Định Hồ Sơ Kiểm Dịch">
+                <Grid Margin="10" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="10">
+                        <TextBlock Text="Lọc trạng thái hồ sơ:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="cboDocStatusFilter" Width="180" Height="30" SelectedIndex="0" SelectionChanged="CboDocStatusFilter_SelectionChanged">
+                            <ComboBoxItem Content="Tất cả hồ sơ" Tag="all"/>
+                            <ComboBoxItem Content="Chờ thẩm định" Tag="submitted"/>
+                            <ComboBoxItem Content="Đã chấp thuận" Tag="approved"/>
+                            <ComboBoxItem Content="Đã từ chối" Tag="rejected"/>
+                        </ComboBox>
+                        <Button Content="🔄 Làm mới danh sách" Background="#E2E8F0" Margin="15,0,0,0" Padding="12,5" BorderThickness="0" Click="BtnRefreshSpecialistDocs_Click"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="15"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Bảng danh sách hồ sơ -->
+                        <DataGrid x:Name="dgSpecialistDocs" AutoGenerateColumns="False" IsReadOnly="True" 
+                                  SelectionChanged="DgSpecialistDocs_SelectionChanged" RowHeight="32"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mã HS" Binding="{Binding DocumentId}" Width="60"/>
+                                <DataGridTextColumn Header="Đơn #" Binding="{Binding ShipmentId}" Width="60"/>
+                                <DataGridTextColumn Header="Ngựa" Binding="{Binding HorseName}" FontWeight="Bold" Width="130"/>
+                                <DataGridTextColumn Header="Loại Giấy Tờ" Binding="{Binding DocType, Converter={StaticResource DisplayTextConverter}}" Width="160"/>
+                                <DataGridTextColumn Header="Người Nộp" Binding="{Binding UploaderName}" Width="130"/>
+                                <DataGridTextColumn Header="Hạn Dùng" Binding="{Binding ExpiryDate, StringFormat='dd/MM/yyyy'}" Width="90"/>
+                                <DataGridTemplateColumn Header="Trạng Thái" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Status, Converter={StaticResource DisplayTextConverter}}" FontWeight="Bold" 
+                                                       Foreground="{Binding Status, Converter={StaticResource StatusColorConverter}}" 
+                                                       VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- Panel Thẩm định hồ sơ -->
+                        <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="15">
+                            <StackPanel x:Name="pnlSpecialistReview">
+                                <TextBlock Text="THẨM ĐỊNH CHỨNG TỪ" FontSize="15" FontWeight="Bold" Foreground="#1E3A8A" Margin="0,0,0,12"/>
+
+                                <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock x:Name="lblSpecDocId" Text="Mã hồ sơ: --" FontWeight="Bold"/>
+                                        <TextBlock x:Name="lblSpecHorse" Text="Ngựa: --" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="lblSpecDocType" Text="Loại giấy tờ: --" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="lblSpecFileUrl" Text="Tệp: --" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="📂 Mở tệp chứng từ đính kèm" Height="32" Background="#475569" 
+                                        Foreground="White" FontWeight="SemiBold" BorderThickness="0" Margin="0,0,0,15" Click="BtnOpenFile_Click"/>
+
+                                <TextBlock Text="Hạn dùng giấy tờ (Expiry Date):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <DatePicker x:Name="dpSpecExpiryDate" Height="30" Margin="0,0,0,8"/>
+
+                                <TextBlock Text="Ghi chú thẩm định (Reviewer Notes):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBox x:Name="txtSpecNotes" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Padding="5" Margin="0,0,0,15"/>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="❌ Từ Chối" Width="100" Height="34" Background="#DC2626" 
+                                            Foreground="White" FontWeight="SemiBold" BorderThickness="0" Margin="0,0,10,0" Click="BtnRejectDoc_Click"/>
+                                    <Button Content="✅ Chấp Thuận" Width="110" Height="34" Background="#16A34A" 
+                                            Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnApproveDoc_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="tabSpecialistCompliance" Header="🛡️ Kiểm Tra Điều Kiện Khởi Hành (Compliance Gate)">
+                <Grid Margin="10" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="10">
+                        <TextBlock Text="Chọn đơn vận chuyển đã duyệt:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="cboApprovedShipments" Width="350" Height="30" DisplayMemberPath="DisplayInfo"/>
+                        <Button Content="🛡️ KIỂM TRA ĐIỀU KIỆN KHỞI HÀNH" Background="#2563EB" Foreground="White" 
+                                FontWeight="Bold" Margin="15,0,0,0" Padding="15,6" BorderThickness="0" Click="BtnCheckCompliance_Click"/>
+                    </StackPanel>
+
+                    <!-- BANNER KẾT QUẢ -->
+                    <Border x:Name="pnlComplianceBanner" Grid.Row="1" Margin="10,0,10,10" Padding="15" CornerRadius="8" 
+                            Background="#F1F5F9" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="lblComplianceTitle" Text="KẾT QUẢ KIỂM TRA ĐIỀU KIỆN KHỞI HÀNH" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock x:Name="lblComplianceDetails" Text="Tổng số giấy tờ bắt buộc: -- | Hợp lệ: --" FontSize="13" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- BẢNG CHI TIẾT TỪNG CON NGỰA VÀ TỪNG GIẤY TỜ BẮT BUỘC -->
+                    <DataGrid x:Name="dgComplianceItems" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" 
+                              Margin="10" RowHeight="32"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã Ngựa" Binding="{Binding HorseId}" Width="70"/>
+                            <DataGridTextColumn Header="Tên Ngựa" Binding="{Binding HorseName}" FontWeight="Bold" Width="150"/>
+                            <DataGridTextColumn Header="Loại Giấy Tờ Bắt Buộc" Binding="{Binding DocumentType, Converter={StaticResource DisplayTextConverter}}" Width="200"/>
+                            <DataGridCheckBoxColumn Header="Đã Nộp" Binding="{Binding HasDocument}" Width="80"/>
+                            <DataGridTextColumn Header="Trạng Thái Thẩm Định" Binding="{Binding DocumentStatus, Converter={StaticResource DisplayTextConverter}}" Width="150"/>
+                            <DataGridTextColumn Header="Hạn Dùng" Binding="{Binding ExpiryDate, StringFormat='dd/MM/yyyy'}" Width="100"/>
+                            <DataGridCheckBoxColumn Header="Hợp Lệ Khởi Hành" Binding="{Binding IsCompliant}" Width="130"/>
+                            <DataGridTextColumn Header="Đánh Giá Chi Tiết" Binding="{Binding Message}" Width="250"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

@@ -1,0 +1,72 @@
+<Window x:Class="HorseTransport.WPFApp.Views.RegisterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đăng Ký Tài Khoản - PRN212" 
+        SizeToContent="Height" Width="500" MinHeight="550"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" FontFamily="Segoe UI" Background="#F1F5F9">
+    <Border Margin="20" Background="White" CornerRadius="12" Padding="28,22" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="15" ShadowDepth="2" Direction="270" Color="#64748B" Opacity="0.15"/>
+        </Border.Effect>
+        <StackPanel>
+            <!-- Header -->
+            <TextBlock Text="🐎 ĐĂNG KÝ TÀI KHOẢN" FontSize="19" FontWeight="Bold" Foreground="#1E3A8A" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+            <!-- Full Name -->
+            <TextBlock Text="Họ và Tên (Full Name) (*):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+            <TextBox x:Name="txtFullName" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1" Margin="0,0,0,10"/>
+
+            <!-- Email & Phone in 2 columns -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Địa chỉ Email (*):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+                    <TextBox x:Name="txtEmail" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Số điện thoại (Phone) (*):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+                    <TextBox x:Name="txtPhone" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Address -->
+            <TextBlock Text="Địa chỉ (Address):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+            <TextBox x:Name="txtAddress" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1" Margin="0,0,0,10"/>
+
+            <!-- Password & Confirm Password in 2 columns -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Mật khẩu (*):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+                    <PasswordBox x:Name="txtPassword" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Xác nhận mật khẩu (*):" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,3"/>
+                    <PasswordBox x:Name="txtConfirmPassword" Height="34" Padding="8,5" FontSize="13" BorderBrush="#CBD5E1"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Error Message -->
+            <TextBlock x:Name="lblError" Text="" Foreground="#DC2626" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" TextWrapping="Wrap"/>
+
+            <!-- Submit Button -->
+            <Button x:Name="btnRegister" Content="ĐĂNG KÝ TÀI KHOẢN" Height="40" Background="#16A34A" Foreground="White" 
+                    FontWeight="Bold" FontSize="13" BorderThickness="0" Cursor="Hand" Click="BtnRegister_Click"/>
+
+            <Separator Margin="0,15,0,10"/>
+
+            <!-- Back to Login -->
+            <Button Content="Đã có tài khoản? Đăng nhập ngay" Height="32" 
+                    Background="Transparent" BorderThickness="0" Foreground="#2563EB" FontWeight="SemiBold" 
+                    Cursor="Hand" Click="BtnBackToLogin_Click"/>
+        </StackPanel>
+    </Border>
+</Window>

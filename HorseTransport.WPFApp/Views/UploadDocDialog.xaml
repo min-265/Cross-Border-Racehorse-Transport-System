@@ -1,0 +1,66 @@
+<Window x:Class="HorseTransport.WPFApp.Views.UploadDocDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nộp Hồ Sơ / Chứng Từ Kiểm Dịch" Height="450" Width="520"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" FontFamily="Segoe UI">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Nộp Hồ Sơ Kiểm Dịch &amp; Thông Quan" FontSize="16" FontWeight="Bold" Foreground="#1E293B" Margin="0,0,0,15"/>
+
+        <StackPanel Grid.Row="1">
+            <TextBlock x:Name="lblHorseInfo" Text="Ngựa: " FontWeight="SemiBold" FontSize="13" Foreground="#2563EB" Margin="0,0,0,10"/>
+
+            <TextBlock Text="Loại giấy tờ (*):" FontWeight="SemiBold" Margin="0,5,0,2"/>
+            <ComboBox x:Name="cboDocType" Height="30" SelectedIndex="0">
+                <ComboBoxItem Content="Hộ chiếu ngựa quốc tế" Tag="horse_passport"/>
+                <ComboBoxItem Content="Chứng nhận tiêm phòng cúm" Tag="vaccination_certificate"/>
+                <ComboBoxItem Content="Giấy kiểm dịch thú y" Tag="health_certificate"/>
+                <ComboBoxItem Content="Giấy phép nhập khẩu (AVS / Thú y)" Tag="import_permit"/>
+                <ComboBoxItem Content="Giấy phép xuất khẩu" Tag="export_permit"/>
+            </ComboBox>
+
+            <TextBlock Text="Số hiệu chứng chỉ / Mã giấy phép (*):" FontWeight="SemiBold" Margin="0,8,0,2"/>
+            <TextBox x:Name="txtDocNumber" Height="30" Padding="5"/>
+
+            <TextBlock Text="Tệp đính kèm (*):" FontWeight="SemiBold" Margin="0,8,0,2"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="txtFilePath" Height="30" Padding="5" IsReadOnly="True" Background="#F8FAFC"/>
+                <Button Grid.Column="2" Content="Chọn tệp..." Width="90" Height="30" 
+                        Background="#475569" Foreground="White" BorderThickness="0" Click="BtnBrowse_Click"/>
+            </Grid>
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Ngày cấp (*):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                    <DatePicker x:Name="dpIssueDate" Height="30"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Ngày hết hạn (*):" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                    <DatePicker x:Name="dpExpiryDate" Height="30"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Hủy bỏ" Width="90" Height="32" Margin="0,0,10,0" 
+                    Background="#E2E8F0" BorderThickness="0" Click="BtnCancel_Click"/>
+            <Button Content="Tải lên &amp; Nộp" Width="120" Height="32" 
+                    Background="#16A34A" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnUpload_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
